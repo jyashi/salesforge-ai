@@ -1,0 +1,15 @@
+{
+  "name": "salesforge-ai",
+  "version": "1.0.0",
+  "description": "SalesForge AI - Autonomous Sales Intelligence Agent Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.9.0",
+    "cors": "^2.8.5"
+  }
+}

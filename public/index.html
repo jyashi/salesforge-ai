@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SalesForge AI - Mission Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #0a0e1a; color: #e2e8f0; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glow { box-shadow: 0 0 20px rgba(59, 130, 246, 0.15); }
+    .glow-green { box-shadow: 0 0 20px rgba(34, 197, 94, 0.15); }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; }
+    .pulse-dot { animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-in { animation: slideIn 0.3s ease-out; }
+    .funnel-bar { transition: width 0.8s ease-out; }
+    .score-high { color: #22c55e; }
+    .score-med { color: #eab308; }
+    .score-low { color: #ef4444; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #111827; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg">SF</div>
+      <div>
+        <h1 class="text-xl font-semibold">SalesForge AI</h1>
+        <p class="text-xs text-slate-500">Autonomous Sales Intelligence Agent</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="pulse-dot w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+        <span class="text-slate-400">Agent Active</span>
+      </div>
+      <div class="mono text-xs text-slate-500" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <div class="grid grid-cols-4 gap-4 px-6 py-4">
+    <div class="card p-4 glow">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">Leads Found</div>
+      <div class="text-3xl font-bold text-blue-400 mt-1" id="stat-total">0</div>
+    </div>
+    <div class="card p-4">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">Qualified</div>
+      <div class="text-3xl font-bold text-yellow-400 mt-1" id="stat-qualified">0</div>
+    </div>
+    <div class="card p-4">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">Outreach Sent</div>
+      <div class="text-3xl font-bold text-purple-400 mt-1" id="stat-outreach">0</div>
+    </div>
+    <div class="card p-4 glow-green">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">Closed Won</div>
+      <div class="text-3xl font-bold text-green-400 mt-1" id="stat-closed">0</div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid grid-cols-12 gap-4 px-6 pb-6" style="height: calc(100vh - 200px);">
+
+    <!-- Activity Feed -->
+    <div class="col-span-4 card p-4 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-400">Activity Feed</h2>
+        <span class="pulse-dot w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
+      </div>
+      <div class="flex-1 overflow-y-auto space-y-2" id="activity-feed">
+        <div class="text-sm text-slate-600 text-center py-8">Waiting for agent activity...</div>
+      </div>
+    </div>
+
+    <!-- Center: Pipeline + Leads -->
+    <div class="col-span-5 flex flex-col gap-4 overflow-hidden">
+
+      <!-- Pipeline Funnel -->
+      <div class="card p-4">
+        <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-400 mb-3">Pipeline Funnel</h2>
+        <div class="space-y-2" id="pipeline-funnel">
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 w-24">Discovered</span>
+            <div class="flex-1 bg-slate-800 rounded-full h-6 overflow-hidden">
+              <div class="funnel-bar h-full bg-blue-600 rounded-full flex items-center pl-2 text-xs font-medium" id="funnel-discovered" style="width:0%">0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 w-24">Researched</span>
+            <div class="flex-1 bg-slate-800 rounded-full h-6 overflow-hidden">
+              <div class="funnel-bar h-full bg-indigo-500 rounded-full flex items-center pl-2 text-xs font-medium" id="funnel-researched" style="width:0%">0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 w-24">Qualified</span>
+            <div class="flex-1 bg-slate-800 rounded-full h-6 overflow-hidden">
+              <div class="funnel-bar h-full bg-yellow-500 rounded-full flex items-center pl-2 text-xs font-medium" id="funnel-qualified" style="width:0%">0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 w-24">Outreach</span>
+            <div class="flex-1 bg-slate-800 rounded-full h-6 overflow-hidden">
+              <div class="funnel-bar h-full bg-purple-500 rounded-full flex items-center pl-2 text-xs font-medium" id="funnel-outreach" style="width:0%">0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 w-24">Closed Won</span>
+            <div class="flex-1 bg-slate-800 rounded-full h-6 overflow-hidden">
+              <div class="funnel-bar h-full bg-green-500 rounded-full flex items-center pl-2 text-xs font-medium" id="funnel-closed" style="width:0%">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead Cards -->
+      <div class="card p-4 flex-1 overflow-hidden flex flex-col">
+        <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-400 mb-3">Lead Intelligence</h2>
+        <div class="flex-1 overflow-y-auto space-y-2" id="lead-cards">
+          <div class="text-sm text-slate-600 text-center py-8">No leads discovered yet...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Industry Radar -->
+    <div class="col-span-3 card p-4 flex flex-col overflow-hidden">
+      <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-400 mb-3">Industry Radar</h2>
+      <div class="flex-1 overflow-y-auto space-y-2" id="industry-radar">
+        <div class="text-sm text-slate-600 text-center py-8">Scanning for trends...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Action type icons and colors
+    const actionStyles = {
+      scrape:   { icon: '🔍', color: 'text-blue-400', bg: 'bg-blue-900/30' },
+      enrich:   { icon: '📊', color: 'text-indigo-400', bg: 'bg-indigo-900/30' },
+      qualify:  { icon: '✅', color: 'text-yellow-400', bg: 'bg-yellow-900/30' },
+      outreach: { icon: '📧', color: 'text-purple-400', bg: 'bg-purple-900/30' },
+      memory:   { icon: '🧠', color: 'text-pink-400', bg: 'bg-pink-900/30' },
+      search:   { icon: '🌐', color: 'text-cyan-400', bg: 'bg-cyan-900/30' },
+      pipeline: { icon: '📈', color: 'text-green-400', bg: 'bg-green-900/30' },
+      system:   { icon: '⚙️', color: 'text-slate-400', bg: 'bg-slate-800/50' },
+    };
+
+    // Status badge colors
+    const statusColors = {
+      discovered: 'bg-blue-900 text-blue-300',
+      researched: 'bg-indigo-900 text-indigo-300',
+      qualified: 'bg-yellow-900 text-yellow-300',
+      outreach_sent: 'bg-purple-900 text-purple-300',
+      interested: 'bg-pink-900 text-pink-300',
+      negotiation: 'bg-orange-900 text-orange-300',
+      closed_won: 'bg-green-900 text-green-300',
+      closed_lost: 'bg-red-900 text-red-300',
+    };
+
+    function scoreClass(score) {
+      if (score >= 70) return 'score-high';
+      if (score >= 40) return 'score-med';
+      return 'score-low';
+    }
+
+    function timeAgo(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      return `${Math.floor(mins / 60)}h ago`;
+    }
+
+    // Render activity feed
+    function renderActivity(activities) {
+      const el = document.getElementById('activity-feed');
+      if (!activities.length) return;
+      el.innerHTML = activities.map(a => {
+        const style = actionStyles[a.action_type] || actionStyles.system;
+        return `<div class="slide-in flex items-start gap-2 p-2 rounded-lg ${style.bg}">
+          <span class="text-sm mt-0.5">${style.icon}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm ${style.color}">${a.message}</div>
+            <div class="text-xs text-slate-600 mono mt-0.5">${timeAgo(a.created_at)}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Render pipeline funnel
+    function renderPipeline(pipeline) {
+      const statusMap = {};
+      let total = 0;
+      pipeline.forEach(p => { statusMap[p.status] = p.count; total += p.count; });
+      if (total === 0) return;
+
+      const stages = [
+        { key: 'discovered', id: 'funnel-discovered' },
+        { key: 'researched', id: 'funnel-researched' },
+        { key: 'qualified', id: 'funnel-qualified' },
+        { key: 'outreach_sent', id: 'funnel-outreach' },
+        { key: 'closed_won', id: 'funnel-closed' },
+      ];
+
+      stages.forEach(s => {
+        const count = statusMap[s.key] || 0;
+        const pct = Math.max((count / total) * 100, count > 0 ? 8 : 0);
+        const bar = document.getElementById(s.id);
+        bar.style.width = pct + '%';
+        bar.textContent = count;
+      });
+    }
+
+    // Render lead cards
+    function renderLeads(leads) {
+      const el = document.getElementById('lead-cards');
+      if (!leads.length) return;
+      el.innerHTML = leads.map(l => {
+        const badge = statusColors[l.status] || 'bg-slate-800 text-slate-300';
+        return `<div class="slide-in p-3 rounded-lg bg-slate-800/50 border border-slate-700/50">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-medium text-sm">${l.company_name}</span>
+            <span class="mono text-sm font-bold ${scoreClass(l.score)}">${l.score}</span>
+          </div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs px-2 py-0.5 rounded-full ${badge}">${l.status.replace('_', ' ')}</span>
+            ${l.industry ? `<span class="text-xs text-slate-500">${l.industry}</span>` : ''}
+            ${l.location ? `<span class="text-xs text-slate-600">· ${l.location}</span>` : ''}
+          </div>
+          ${l.description ? `<div class="text-xs text-slate-400 line-clamp-2">${l.description}</div>` : ''}
+          ${l.intel ? `<div class="text-xs text-cyan-400/70 mt-1 line-clamp-1">Intel: ${l.intel}</div>` : ''}
+          ${l.website ? `<div class="text-xs text-slate-600 mono mt-1">${l.website}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // Render industry radar
+    function renderInsights(insights) {
+      const el = document.getElementById('industry-radar');
+      if (!insights.length) return;
+      el.innerHTML = insights.map(i => {
+        return `<div class="slide-in p-2 rounded-lg bg-slate-800/50 border border-slate-700/30">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-cyan-400">${i.keyword}</span>
+            <span class="mono text-xs text-slate-500">${i.relevance_score}%</span>
+          </div>
+          ${i.industry ? `<div class="text-xs text-slate-500 mt-0.5">${i.industry}</div>` : ''}
+          ${i.summary ? `<div class="text-xs text-slate-400 mt-1 line-clamp-2">${i.summary}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // Update stats
+    function renderStats(stats) {
+      document.getElementById('stat-total').textContent = stats.total_leads || 0;
+      document.getElementById('stat-qualified').textContent = stats.qualified || 0;
+      document.getElementById('stat-outreach').textContent = stats.outreach_sent || 0;
+      document.getElementById('stat-closed').textContent = stats.closed || 0;
+    }
+
+    // Poll for data
+    async function fetchData() {
+      try {
+        const [activity, leads, pipeline, insights, stats] = await Promise.all([
+          fetch(`${API_BASE}/api/activity`).then(r => r.json()),
+          fetch(`${API_BASE}/api/leads`).then(r => r.json()),
+          fetch(`${API_BASE}/api/pipeline`).then(r => r.json()),
+          fetch(`${API_BASE}/api/insights`).then(r => r.json()),
+          fetch(`${API_BASE}/api/stats`).then(r => r.json()),
+        ]);
+        renderActivity(activity);
+        renderLeads(leads);
+        renderPipeline(pipeline);
+        renderInsights(insights);
+        renderStats(stats);
+      } catch (err) {
+        console.warn('Fetch error:', err);
+      }
+    }
+
+    // Initial fetch + poll every 3 seconds
+    fetchData();
+    setInterval(fetchData, 3000);
+  </script>
+</body>
+</html>
